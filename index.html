@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="description" content="Group 17, Makerspace: a Bluetooth-controlled stair-climbing robot that uses two laser-cut tri-lobe wheels, geared DC motors, an Arduino Uno, an L298N driver and an HC-05 module.">
+  <title>Stair Climber Robot — Tri-Lobe Wheel | Group 17 Engineering Journal</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Stair Climber Robot — Group 17">
+  <meta property="og:description" content="Bluetooth-controlled tri-lobe wheel stair climber: Arduino Uno, L298N, HC-05, geared DC motors and laser-cut MDF wheels.">
+  <meta property="og:image" content="https://sudarshanasane.github.io/stairclimber/media/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>
+    try { var t = localStorage.getItem("stairclimber-theme"); if (t === "light" || t === "dark") { document.documentElement.setAttribute("data-theme", t); } } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script defer src="assets/js/site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Stair Climber, back to top">
+      <span class="brand-mark" aria-hidden="true">SC</span>
+      <span class="brand-type"><strong>Stair Climber</strong><small>Group 17 · Makerspace</small></span>
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+      <a href="#problem">Problem</a>
+      <a href="#how">How it works</a>
+      <a href="#journey">Journey</a>
+      <a href="#design">Design</a>
+      <a href="#electronics">Electronics</a>
+      <a href="#code">Code</a>
+      <a href="#testing">Testing</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#status">Status</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">Light</button>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open navigation"><span aria-hidden="true"></span></button>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ 01 HERO ============ -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-inner shell">
+        <div class="hero-copy">
+          <p class="eyebrow">Group 17 · Makerspace Project</p>
+          <h1 id="hero-title">Stair Climber Robot <span class="h1-sub">— A Bluetooth-Controlled Tri-Lobe Wheel Climbing Platform</span></h1>
+          <p class="hero-lede">Ordinary wheels stop at the first step. Our robot replaces them with two large laser-cut <strong>tri-lobe wheels</strong>, each driven by its own geared DC motor. As a wheel turns, one lobe hooks the edge of the step and the whole wheel pivots up onto it. The robot is driven from a smartphone over Bluetooth through an Arduino Uno and an L298N motor driver.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#how">See how it climbs <span aria-hidden="true">↓</span></a>
+            <a class="button button-quiet" href="#status">Build status</a>
+          </div>
+          <!-- TEAM: edit names here -->
+          <p class="hero-team"><span class="hero-team-label">Team</span> Team member names to be added</p>
+          <p class="hero-team"><span class="hero-team-label">Project Guide</span> To be added</p>
+        </div>
+        <figure class="hero-photo">
+          <button class="image-button" type="button" data-full="media/build-stair-climber-front.jpg" data-caption="The completed stair climber robot, front view." aria-label="Enlarge the photo of the completed robot">
+            <img src="media/build-stair-climber-front.jpg" width="1086" height="1448" alt="Completed stair climber robot: two large MDF tri-lobe wheels on geared motors, an aluminium spine with an MDF electronics deck carrying an Arduino Uno and an L298N driver, and two small rear wheels">
+          </button>
+          <figcaption><span class="label-chip label-chip-ok">Photograph</span> The completed prototype.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============ 02 PROBLEM ============ -->
+    <section class="section" id="problem" aria-labelledby="problem-title">
+      <div class="shell">
+        <header class="title-block">
+          <p class="section-number"><span class="tb-label">SEC</span> 02</p>
+          <h2 id="problem-title">The problem, and why tri-lobe wheels</h2>
+        </header>
+        <div class="prose">
+          <p class="lede">Stairs are everywhere — homes, schools, hospitals, railway stations — yet carrying a load up them is still mostly done by hand. Wheelchairs, trolleys and most small robots cannot climb a single step.</p>
+          <p>We wanted a simple, low-cost mechanism that a student workshop can build: no complex sensors, no legs, no tracks. A <strong>tri-lobe (tri-star) wheel</strong> does the job purely through its shape. On flat ground it rolls on its lobes; at a step, a lobe catches the step edge and the wheel “walks” over it. One motor per wheel gives both climbing and steering.</p>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="compare-caption">
+          <table>
+            <caption id="compare-caption">Stair-climbing approaches compared</caption>
+            <thead>
+              <tr><th scope="col">Approach</th><th scope="col">Advantages</th><th scope="col">Limitations</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Round wheels</th><td>Simple, smooth and efficient on flat floors.</td><td>Cannot climb a step taller than about the wheel radius.</td></tr>
+              <tr><th scope="row">Tracked (crawler) drive</th><td>Very stable on stairs; good grip.</td><td>Heavy, costly, many moving parts; tracks wear and slip off.</td></tr>
+              <tr><th scope="row">Legged robots</th><td>Can handle almost any terrain.</td><td>Complex mechanics and control; many actuators and sensors.</td></tr>
+              <tr class="row-highlight"><th scope="row">Tri-lobe wheel (this project)</th><td>Climbing comes from the wheel shape alone; one motor per wheel; cheap laser-cut MDF; easy to build and repair.</td><td>Bumpy ride on flat ground; needs high motor torque; works best when step size suits the wheel size.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <blockquote class="question">
+          <p class="eyebrow">The question we are answering</p>
+          <p>Can a low-cost, two-motor robot with laser-cut tri-lobe wheels, controlled from a phone, reliably climb standard indoor steps?</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- ============ 03 HOW IT WORKS ============ -->
+    <section class="section section-tinted" id="how" aria-labelledby="how-title">
+      <div class="shell">
+        <header class="title-block">
+          <p class="section-number"><span class="tb-label">SEC</span> 03</p>
+          <h2 id="how-title">How it climbs</h2>
+        </header>
+        <div class="prose">
+          <p>Each wheel is a three-lobed plate with curved, hooked edges. The two front wheels carry the drive; two small free-rolling rear wheels on a trailing spine keep the robot from tipping backwards. When the robot drives into a step:</p>
+        </div>
+        <figure class="schematic">
+          <figcaption class="figure-label"><span class="label-chip label-chip-warn">Conceptual — not to scale</span> FIG. 1 — Tri-lobe wheel climbing one step, side view</figcaption>
+          <div class="schematic-scroll" tabindex="0" role="region" aria-label="Climbing schematic, scrollable on small screens">
+            
+<svg viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="climb-title climb-desc">
+  <title id="climb-title">How a tri-lobe wheel climbs one step</title>
+  <desc id="climb-desc">Side view. Position 1: the wheel rolls on the floor until one lobe touches the step riser. Position 2: the motor keeps turning, the lobe hooks the step edge and the whole wheel pivots up over it. Position 3: the next lobe lands on the tread and the robot is one step higher.</desc>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="s-arrow"/></marker>
+  </defs>
+  <path class="s-step-fill" d="M40,470 H430 V320 H780 V170 H920 V520 H40 Z"/>
+  <path class="s-step" d="M40,470 H430 V320 H780 V170 H920"/>
+  <path class="s-wheel-ghost" d="M250.0,269.9 L247.0,270.4 L244.1,272.1 L241.3,274.7 L238.8,278.1 L236.5,282.3 L234.5,287.0 L232.8,292.1 L231.4,297.3 L230.2,302.5 L229.3,307.6 L228.5,312.3 L227.8,316.7 L227.2,320.6 L226.7,324.1 L226.1,327.1 L225.4,329.7 L224.7,331.9 L223.9,333.7 L223.0,335.2 L222.0,336.5 L221.0,337.6 L219.9,338.5 L218.7,339.4 L217.5,340.2 L216.4,341.1 L215.2,341.9 L214.0,342.7 L212.8,343.6 L211.7,344.6 L210.7,345.6 L209.6,346.6 L208.7,347.7 L207.8,348.8 L206.9,350.0 L206.0,351.2 L205.2,352.4 L204.4,353.6 L203.7,354.8 L202.9,356.1 L202.2,357.3 L201.5,358.6 L200.8,359.8 L200.1,361.1 L199.4,362.4 L198.8,363.7 L198.2,365.0 L197.6,366.4 L197.1,367.7 L196.7,369.1 L196.3,370.5 L195.9,371.9 L195.7,373.4 L195.5,374.8 L195.3,376.2 L195.2,377.7 L195.1,379.1 L195.0,380.6 L194.8,382.0 L194.5,383.4 L194.1,384.9 L193.5,386.4 L192.6,387.9 L191.4,389.5 L189.9,391.2 L188.0,393.1 L185.7,395.1 L183.0,397.3 L179.8,399.8 L176.4,402.6 L172.7,405.6 L168.8,409.0 L164.8,412.6 L161.0,416.4 L157.5,420.4 L154.4,424.5 L151.9,428.6 L150.2,432.5 L149.3,436.2 L149.4,439.5 L150.4,442.4 L152.4,444.7 L155.2,446.4 L158.9,447.5 L163.1,448.0 L167.9,447.9 L173.0,447.3 L178.2,446.2 L183.5,444.8 L188.5,443.2 L193.4,441.5 L197.9,439.8 L202.0,438.2 L205.7,436.7 L209.0,435.5 L211.9,434.5 L214.5,433.8 L216.7,433.3 L218.7,433.1 L220.4,433.1 L222.0,433.3 L223.5,433.7 L224.9,434.2 L226.2,434.7 L227.5,435.3 L228.8,436.0 L230.2,436.6 L231.5,437.2 L232.8,437.7 L234.2,438.2 L235.6,438.6 L237.0,439.0 L238.4,439.3 L239.9,439.5 L241.3,439.7 L242.8,439.9 L244.2,440.0 L245.7,440.0 L247.1,440.1 L248.6,440.1 L250.0,440.1 L251.4,440.1 L252.9,440.1 L254.3,440.0 L255.8,440.0 L257.2,439.9 L258.7,439.7 L260.1,439.5 L261.6,439.3 L263.0,439.0 L264.4,438.6 L265.8,438.2 L267.2,437.7 L268.5,437.2 L269.8,436.6 L271.2,436.0 L272.5,435.3 L273.8,434.7 L275.1,434.2 L276.5,433.7 L278.0,433.3 L279.6,433.1 L281.3,433.1 L283.3,433.3 L285.5,433.8 L288.1,434.5 L291.0,435.5 L294.3,436.7 L298.0,438.2 L302.1,439.8 L306.6,441.5 L311.5,443.2 L316.5,444.8 L321.8,446.2 L327.0,447.3 L332.1,447.9 L336.9,448.0 L341.1,447.5 L344.8,446.4 L347.6,444.7 L349.6,442.4 L350.6,439.5 L350.7,436.2 L349.8,432.5 L348.1,428.6 L345.6,424.5 L342.5,420.4 L339.0,416.4 L335.2,412.6 L331.2,409.0 L327.3,405.6 L323.6,402.6 L320.2,399.8 L317.0,397.3 L314.3,395.1 L312.0,393.1 L310.1,391.2 L308.6,389.5 L307.4,387.9 L306.5,386.4 L305.9,384.9 L305.5,383.4 L305.2,382.0 L305.0,380.6 L304.9,379.1 L304.8,377.7 L304.7,376.2 L304.5,374.8 L304.3,373.4 L304.1,371.9 L303.7,370.5 L303.3,369.1 L302.9,367.7 L302.4,366.4 L301.8,365.0 L301.2,363.7 L300.6,362.4 L299.9,361.1 L299.2,359.8 L298.5,358.6 L297.8,357.3 L297.1,356.1 L296.3,354.8 L295.6,353.6 L294.8,352.4 L294.0,351.2 L293.1,350.0 L292.2,348.8 L291.3,347.7 L290.4,346.6 L289.3,345.6 L288.3,344.6 L287.2,343.6 L286.0,342.7 L284.8,341.9 L283.6,341.1 L282.5,340.2 L281.3,339.4 L280.1,338.5 L279.0,337.6 L278.0,336.5 L277.0,335.2 L276.1,333.7 L275.3,331.9 L274.6,329.7 L273.9,327.1 L273.3,324.1 L272.8,320.6 L272.2,316.7 L271.5,312.3 L270.7,307.6 L269.8,302.5 L268.6,297.3 L267.2,292.1 L265.5,287.0 L263.5,282.3 L261.2,278.1 L258.7,274.7 L255.9,272.1 L253.0,270.4 Z"/>
+  <circle class="s-hub" cx="250" cy="384.9" r="9"/>
+  <path class="s-wheel-ghost" d="M610.0,119.9 L607.0,120.4 L604.1,122.1 L601.3,124.7 L598.8,128.1 L596.5,132.3 L594.5,137.0 L592.8,142.1 L591.4,147.3 L590.2,152.5 L589.3,157.6 L588.5,162.3 L587.8,166.7 L587.2,170.6 L586.7,174.1 L586.1,177.1 L585.4,179.7 L584.7,181.9 L583.9,183.7 L583.0,185.2 L582.0,186.5 L581.0,187.6 L579.9,188.5 L578.7,189.4 L577.5,190.2 L576.4,191.1 L575.2,191.9 L574.0,192.7 L572.8,193.6 L571.7,194.6 L570.7,195.6 L569.6,196.6 L568.7,197.7 L567.8,198.8 L566.9,200.0 L566.0,201.2 L565.2,202.4 L564.4,203.6 L563.7,204.8 L562.9,206.1 L562.2,207.3 L561.5,208.6 L560.8,209.8 L560.1,211.1 L559.4,212.4 L558.8,213.7 L558.2,215.0 L557.6,216.4 L557.1,217.7 L556.7,219.1 L556.3,220.5 L555.9,221.9 L555.7,223.4 L555.5,224.8 L555.3,226.2 L555.2,227.7 L555.1,229.1 L555.0,230.6 L554.8,232.0 L554.5,233.4 L554.1,234.9 L553.5,236.4 L552.6,237.9 L551.4,239.5 L549.9,241.2 L548.0,243.1 L545.7,245.1 L543.0,247.3 L539.8,249.8 L536.4,252.6 L532.7,255.6 L528.8,259.0 L524.8,262.6 L521.0,266.4 L517.5,270.4 L514.4,274.5 L511.9,278.6 L510.2,282.5 L509.3,286.2 L509.4,289.5 L510.4,292.4 L512.4,294.7 L515.2,296.4 L518.9,297.5 L523.1,298.0 L527.9,297.9 L533.0,297.3 L538.2,296.2 L543.5,294.8 L548.5,293.2 L553.4,291.5 L557.9,289.8 L562.0,288.2 L565.7,286.7 L569.0,285.5 L571.9,284.5 L574.5,283.8 L576.7,283.3 L578.7,283.1 L580.4,283.1 L582.0,283.3 L583.5,283.7 L584.9,284.2 L586.2,284.7 L587.5,285.3 L588.8,286.0 L590.2,286.6 L591.5,287.2 L592.8,287.7 L594.2,288.2 L595.6,288.6 L597.0,289.0 L598.4,289.3 L599.9,289.5 L601.3,289.7 L602.8,289.9 L604.2,290.0 L605.7,290.0 L607.1,290.1 L608.6,290.1 L610.0,290.1 L611.4,290.1 L612.9,290.1 L614.3,290.0 L615.8,290.0 L617.2,289.9 L618.7,289.7 L620.1,289.5 L621.6,289.3 L623.0,289.0 L624.4,288.6 L625.8,288.2 L627.2,287.7 L628.5,287.2 L629.8,286.6 L631.2,286.0 L632.5,285.3 L633.8,284.7 L635.1,284.2 L636.5,283.7 L638.0,283.3 L639.6,283.1 L641.3,283.1 L643.3,283.3 L645.5,283.8 L648.1,284.5 L651.0,285.5 L654.3,286.7 L658.0,288.2 L662.1,289.8 L666.6,291.5 L671.5,293.2 L676.5,294.8 L681.8,296.2 L687.0,297.3 L692.1,297.9 L696.9,298.0 L701.1,297.5 L704.8,296.4 L707.6,294.7 L709.6,292.4 L710.6,289.5 L710.7,286.2 L709.8,282.5 L708.1,278.6 L705.6,274.5 L702.5,270.4 L699.0,266.4 L695.2,262.6 L691.2,259.0 L687.3,255.6 L683.6,252.6 L680.2,249.8 L677.0,247.3 L674.3,245.1 L672.0,243.1 L670.1,241.2 L668.6,239.5 L667.4,237.9 L666.5,236.4 L665.9,234.9 L665.5,233.4 L665.2,232.0 L665.0,230.6 L664.9,229.1 L664.8,227.7 L664.7,226.2 L664.5,224.8 L664.3,223.4 L664.1,221.9 L663.7,220.5 L663.3,219.1 L662.9,217.7 L662.4,216.4 L661.8,215.0 L661.2,213.7 L660.6,212.4 L659.9,211.1 L659.2,209.8 L658.5,208.6 L657.8,207.3 L657.1,206.1 L656.3,204.8 L655.6,203.6 L654.8,202.4 L654.0,201.2 L653.1,200.0 L652.2,198.8 L651.3,197.7 L650.4,196.6 L649.3,195.6 L648.3,194.6 L647.2,193.6 L646.0,192.7 L644.8,191.9 L643.6,191.1 L642.5,190.2 L641.3,189.4 L640.1,188.5 L639.0,187.6 L638.0,186.5 L637.0,185.2 L636.1,183.7 L635.3,181.9 L634.6,179.7 L633.9,177.1 L633.3,174.1 L632.8,170.6 L632.2,166.7 L631.5,162.3 L630.7,157.6 L629.8,152.5 L628.6,147.3 L627.2,142.1 L625.5,137.0 L623.5,132.3 L621.2,128.1 L618.7,124.7 L615.9,122.1 L613.0,120.4 Z"/>
+  <circle class="s-hub" cx="610" cy="234.9" r="9"/>
+  <path class="s-wheel" d="M433.1,166.1 L430.8,164.1 L427.6,162.9 L423.9,162.5 L419.6,162.8 L414.9,163.7 L410.0,165.2 L405.0,167.2 L400.1,169.4 L395.4,171.9 L390.9,174.4 L386.8,176.9 L383.0,179.2 L379.6,181.2 L376.6,183.0 L373.9,184.5 L371.5,185.7 L369.4,186.5 L367.5,187.1 L365.7,187.4 L364.1,187.4 L362.6,187.3 L361.2,187.1 L359.8,186.8 L358.4,186.4 L357.0,186.0 L355.6,185.7 L354.2,185.3 L352.7,185.0 L351.3,184.8 L349.8,184.6 L348.4,184.5 L346.9,184.4 L345.5,184.4 L344.0,184.5 L342.6,184.6 L341.1,184.8 L339.7,185.0 L338.3,185.2 L336.8,185.4 L335.4,185.6 L334.0,185.9 L332.6,186.2 L331.2,186.5 L329.7,186.8 L328.3,187.1 L326.9,187.5 L325.5,188.0 L324.2,188.4 L322.8,189.0 L321.5,189.6 L320.2,190.2 L318.9,191.0 L317.7,191.7 L316.5,192.5 L315.3,193.4 L314.1,194.2 L312.9,195.1 L311.7,195.8 L310.4,196.5 L309.1,197.2 L307.5,197.6 L305.8,197.9 L303.8,198.1 L301.5,198.0 L298.9,197.7 L295.8,197.3 L292.4,196.6 L288.5,195.8 L284.1,195.0 L279.4,194.1 L274.4,193.2 L269.1,192.6 L263.7,192.1 L258.3,192.0 L253.2,192.2 L248.5,192.9 L244.4,194.1 L241.0,195.8 L238.5,198.0 L236.9,200.7 L236.4,203.7 L236.9,207.0 L238.4,210.4 L240.8,214.0 L244.0,217.6 L247.7,221.1 L251.9,224.4 L256.3,227.5 L260.8,230.4 L265.2,233.0 L269.4,235.4 L273.3,237.5 L276.8,239.4 L279.9,241.1 L282.5,242.7 L284.7,244.2 L286.5,245.6 L287.9,247.0 L289.1,248.4 L289.9,249.7 L290.6,251.1 L291.1,252.4 L291.6,253.8 L291.9,255.2 L292.3,256.6 L292.7,258.0 L293.1,259.4 L293.5,260.8 L294.0,262.2 L294.6,263.5 L295.2,264.8 L295.9,266.1 L296.6,267.4 L297.4,268.6 L298.3,269.8 L299.1,271.0 L300.0,272.1 L300.9,273.2 L301.8,274.4 L302.7,275.5 L303.6,276.6 L304.6,277.7 L305.6,278.8 L306.5,279.8 L307.6,280.9 L308.6,281.9 L309.7,282.9 L310.8,283.8 L311.9,284.7 L313.1,285.6 L314.3,286.4 L315.6,287.1 L316.9,287.8 L318.2,288.4 L319.5,289.0 L320.8,289.6 L322.1,290.2 L323.4,290.9 L324.7,291.7 L325.9,292.6 L327.1,293.6 L328.2,295.0 L329.3,296.6 L330.4,298.6 L331.5,301.1 L332.6,303.9 L333.7,307.3 L335.0,311.0 L336.4,315.2 L338.0,319.8 L339.8,324.6 L341.9,329.5 L344.2,334.4 L346.7,339.1 L349.5,343.4 L352.5,347.1 L355.6,350.1 L358.8,352.2 L361.9,353.2 L365.0,353.3 L367.8,352.2 L370.4,350.1 L372.7,347.1 L374.6,343.2 L376.1,338.7 L377.3,333.7 L378.1,328.4 L378.5,323.0 L378.8,317.7 L378.8,312.6 L378.8,307.7 L378.7,303.3 L378.6,299.3 L378.5,295.8 L378.6,292.8 L378.8,290.1 L379.1,287.8 L379.6,285.9 L380.2,284.3 L380.9,282.8 L381.8,281.6 L382.7,280.4 L383.7,279.4 L384.7,278.4 L385.8,277.3 L386.8,276.3 L387.8,275.3 L388.8,274.2 L389.7,273.1 L390.6,271.9 L391.4,270.7 L392.2,269.5 L392.9,268.2 L393.5,266.9 L394.2,265.6 L394.8,264.3 L395.3,262.9 L395.9,261.6 L396.4,260.2 L396.9,258.9 L397.4,257.5 L397.8,256.2 L398.3,254.8 L398.7,253.4 L399.1,252.0 L399.5,250.6 L399.8,249.2 L400.1,247.7 L400.3,246.3 L400.4,244.8 L400.5,243.4 L400.5,241.9 L400.5,240.5 L400.4,239.0 L400.2,237.6 L400.1,236.1 L400.0,234.7 L399.9,233.3 L399.9,231.8 L400.1,230.3 L400.4,228.7 L401.0,227.1 L401.9,225.3 L403.1,223.3 L404.7,221.2 L406.6,218.8 L408.9,216.1 L411.5,213.1 L414.4,209.8 L417.6,206.2 L420.8,202.2 L424.1,198.0 L427.1,193.5 L429.9,189.0 L432.3,184.4 L434.0,180.0 L435.0,175.8 L435.2,172.0 L434.6,168.7 Z"/>
+  <circle class="s-hub" cx="345" cy="240" r="9"/>
+  <path class="s-path" d="M250,384.9 C300,374.9 330,275 345,240 S540,234.9 596,234.9" marker-end="url(#arr)"/>
+  <circle cx="430" cy="320" r="7" fill="none" stroke="var(--signal)" stroke-width="2"/>
+  <text class="s-text-strong" x="160" y="510">1 · roll on floor</text>
+  <text class="s-text-strong" x="250" y="50">2 · lobe hooks edge, wheel pivots</text>
+  <text class="s-text-strong" x="540" y="90">3 · next lobe lands on tread</text>
+  <text class="s-text" x="444" y="380">◀ step edge (pivot)</text>
+  <text class="s-text" x="444" y="430">riser</text>
+</svg>
+          </div>
+        </figure>
+        <ol class="steps steps-4">
+          <li><h3>Roll</h3><p>On flat ground the wheel rolls from lobe to lobe, like a rounded triangle.</p></li>
+          <li><h3>Contact</h3><p>A lobe meets the riser. The curved, concave edge between lobes stops it slipping off the step nose.</p></li>
+          <li><h3>Pivot</h3><p>The motor keeps turning. The wheel pivots about the step edge, lifting the axle — and the front of the robot — upward.</p></li>
+          <li><h3>Land</h3><p>The next lobe lands on the tread. The rear wheels follow, dragged up by the spine, and the cycle repeats for the next step.</p></li>
+        </ol>
+        <div class="callout">
+          <h3>Steering</h3>
+          <p>Each tri-lobe wheel has its own motor, driven through one channel of the L298N. Running both forward climbs or drives straight; running them in opposite directions turns the robot on the spot (differential steering).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 04 ENGINEERING JOURNEY ============ -->
+    <section class="section" id="journey" aria-labelledby="journey-title">
+      <div class="shell">
+        <header class="title-block">
+          <p class="section-number"><span class="tb-label">SEC</span> 04</p>
+          <h2 id="journey-title">Engineering journey</h2>
+        </header>
+        <p class="section-intro">How the prototype was built, in order, with our real photographs and CAD screenshots. Click any image to enlarge it.</p>
+        <ol class="journey">
+          <li>
+            <div class="journey-body">
+              <div><h3>Wheel design in SolidWorks</h3><p>The tri-lobe profile was sketched as one closed outline — three hooked lobes around a central motor-hub hole — and made with a single Boss-Extrude. A single-sketch profile is easy to edit and export straight to the laser cutter.</p></div>
+              <figure class="journey-photo">
+                <button class="image-button" type="button" data-full="media/cad-tri-lobe-wheel-solidworks.jpg" data-caption="SolidWorks tri-lobe wheel part" aria-label="Enlarge: SolidWorks tri-lobe wheel part"><img src="media/cad-tri-lobe-wheel-solidworks.jpg" loading="lazy" alt="SolidWorks tri-lobe wheel part"></button>
+                <figcaption>SolidWorks tri-lobe wheel part</figcaption>
+              </figure>
+            </div>
+          </li>
+          <li>
+            <div class="journey-body">
+              <div><h3>Chassis concept in SolidWorks</h3><p>We modelled a T-shaped chassis: a cross-bar carrying both motors in end brackets, a long central spine, and a rear axle with two small wheels. The CAD model let us check motor placement and overall proportions before cutting metal.</p></div>
+              <figure class="journey-photo">
+                <button class="image-button" type="button" data-full="media/cad-chassis-assembly-solidworks.jpg" data-caption="SolidWorks chassis model" aria-label="Enlarge: SolidWorks chassis model"><img src="media/cad-chassis-assembly-solidworks.jpg" loading="lazy" alt="SolidWorks chassis model"></button>
+                <figcaption>SolidWorks chassis model</figcaption>
+              </figure>
+            </div>
+          </li>
+          <li>
+            <div class="journey-body">
+              <div><h3>Laser-cut MDF wheels</h3><p>The wheel profile was laser-cut from MDF board. A small MDF hub disc with a D-shaped centre hole and four bolt holes couples each wheel to its motor shaft; three bolts near the lobes hold the wheel assembly together.</p></div>
+              <figure class="journey-photo">
+                <button class="image-button" type="button" data-full="media/build-tri-lobe-wheel-mdf.jpg" data-caption="Laser-cut MDF wheel with hub disc" aria-label="Enlarge: Laser-cut MDF wheel with hub disc"><img src="media/build-tri-lobe-wheel-mdf.jpg" loading="lazy" alt="Laser-cut MDF wheel with hub disc"></button>
+                <figcaption>Laser-cut MDF wheel with hub disc</figcaption>
+              </figure>
+            </div>
+          </li>
+          <li>
+            <div class="journey-body">
+              <div><h3>Aluminium chassis and motors</h3><p>The chassis was built from aluminium sections bolted together with L-brackets, corner gussets and a T-joint plate where the spine meets the cross-bar. Both geared DC motors sit inside the cross-bar end brackets. The rear axle carries two rubber-tyred wheels.</p></div>
+              <figure class="journey-photo">
+                <button class="image-button" type="button" data-full="media/build-chassis-motors.jpg" data-caption="Aluminium chassis with both motors" aria-label="Enlarge: Aluminium chassis with both motors"><img src="media/build-chassis-motors.jpg" loading="lazy" alt="Aluminium chassis with both motors"></button>
+                <figcaption>Aluminium chassis with both motors</figcaption>
+              </figure>
+            </div>
+          </li>
+          <li>
+            <div class="journey-body">
+              <div><h3>Electronics deck</h3><p>An MDF plate bolted to the spine carries the Arduino Uno and the L298N motor driver. The HC-05 Bluetooth module, battery pack and a red rocker ON/OFF switch are mounted on the spine with cable ties.</p></div>
+              <figure class="journey-photo">
+                <button class="image-button" type="button" data-full="media/electronics-wiring-top.jpg" data-caption="Electronics deck and spine wiring" aria-label="Enlarge: Electronics deck and spine wiring"><img src="media/electronics-wiring-top.jpg" loading="lazy" alt="Electronics deck and spine wiring"></button>
+                <figcaption>Electronics deck and spine wiring</figcaption>
+              </figure>
+            </div>
+          </li>
+          <li>
+            <div class="journey-body">
+              <div><h3>Final assembly</h3><p>The wheels were bolted onto the motor hubs, wiring was routed along the spine and tied down, and the robot was tested under Bluetooth control from a phone.</p></div>
+              <figure class="journey-photo">
+                <button class="image-button" type="button" data-full="media/build-stair-climber-front.jpg" data-caption="Completed robot" aria-label="Enlarge: Completed robot"><img src="media/build-stair-climber-front.jpg" loading="lazy" alt="Completed robot"></button>
+                <figcaption>Completed robot</figcaption>
+              </figure>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ 05 DESIGN & CAD ============ -->
+    <section class="section section-tinted" id="design" aria-labelledby="design-title">
+      <div class="shell">
+        <header class="title-block">
+          <p class="section-number"><span class="tb-label">SEC</span> 05</p>
+          <h2 id="design-title">Design and CAD</h2>
+        </header>
+        <p class="section-intro">Both the wheel and the chassis were modelled in SolidWorks. Values marked <span class="pending">TO MEASURE</span> will be filled in from the CAD files and the physical robot.</p>
+        <div class="fig-pair">
+          <figure class="fig">
+            <button class="image-button" type="button" data-full="media/cad-tri-lobe-wheel-solidworks.jpg" data-caption="SolidWorks part: tri-lobe wheel, one sketch and one Boss-Extrude."><img src="media/cad-tri-lobe-wheel-solidworks.jpg" loading="lazy" alt="SolidWorks screenshot of the three-lobed wheel part with the feature tree showing a single Boss-Extrude"></button>
+            <figcaption><span class="label-chip">CAD</span> FIG. 2 — Tri-lobe wheel part</figcaption>
+          </figure>
+          <figure class="fig">
+            <button class="image-button" type="button" data-full="media/cad-chassis-assembly-solidworks.jpg" data-caption="SolidWorks model of the T-chassis with motors, spine and rear axle."><img src="media/cad-chassis-assembly-solidworks.jpg" loading="lazy" alt="SolidWorks model of the T-shaped chassis with two motors in end brackets, a long spine and a rear axle with two wheels"></button>
+            <figcaption><span class="label-chip">CAD</span> FIG. 3 — Chassis assembly</figcaption>
+          </figure>
+        </div>
+        <div class="spec-layout">
+          <div class="table-wrap">
+            <table>
+              <caption>Design specification</caption>
+              <tbody>
+                <tr><th scope="row">Drive wheels</th><td>2 × tri-lobe (3-lobed) wheel, laser-cut MDF</td></tr>
+                <tr><th scope="row">Wheel span / thickness</th><td><span class="pending">TO MEASURE</span></td></tr>
+                <tr><th scope="row">Rear wheels</th><td>2 × small rubber-tyred wheels on a steel axle (passive)</td></tr>
+                <tr><th scope="row">Chassis</th><td>Aluminium sections, T-layout, bolted with brackets and gussets</td></tr>
+                <tr><th scope="row">Drive motors</th><td>2 × geared DC motors (voltage / rpm <span class="pending">TO CONFIRM</span>)</td></tr>
+                <tr><th scope="row">Controller</th><td>Arduino Uno</td></tr>
+                <tr><th scope="row">Motor driver</th><td>L298N dual H-bridge module</td></tr>
+                <tr><th scope="row">Wireless</th><td>HC-05 Bluetooth (serial) module</td></tr>
+                <tr><th scope="row">Power</th><td>Battery pack + rocker switch (voltage <span class="pending">TO CONFIRM</span>)</td></tr>
+                <tr><th scope="row">Max step height</th><td><span class="pending">TO MEASURE</span></td></tr>
+                <tr><th scope="row">Overall size / mass</th><td><span class="pending">TO MEASURE</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note-block">
+            <h3>Material note</h3>
+            <p>The SolidWorks wheel part has <code>Nylon 6/10</code> assigned as its material, but the physical wheels are laser-cut <strong>MDF</strong>. Mass and strength values from the CAD file therefore do not represent the real wheels.</p>
+            <h3 style="margin-top:20px">Design choices</h3>
+            <p>Large wheels relative to the step help the lobes reach over the step edge. The long spine and rear wheels move the centre of gravity forward and stop the robot flipping backwards while a wheel pivots.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 06 ELECTRONICS ============ -->
+    <section class="section" id="electronics" aria-labelledby="electronics-title">
+      <div class="shell">
+        <header class="title-block">
+          <p class="section-number"><span class="tb-label">SEC</span> 06</p>
+          <h2 id="electronics-title">Electronics and control</h2>
+        </header>
+        <p class="section-intro">A phone sends single-character commands over Bluetooth. The HC-05 passes them to the Arduino Uno over serial, and the Uno switches the L298N H-bridge to drive each motor forward, backward or stop, with PWM speed control.</p>
+        <div class="component-grid">
+          <div class="component"><p class="kicker">Controller</p><h3>Arduino Uno</h3><p>Reads Bluetooth commands and generates direction and PWM signals for both motors.</p></div>
+          <div class="component"><p class="kicker">Motor driver</p><h3>L298N</h3><p>Dual H-bridge; one channel per motor. Handles motor current the Arduino cannot supply.</p></div>
+          <div class="component"><p class="kicker">Wireless</p><h3>HC-05 Bluetooth</h3><p>Classic Bluetooth serial link (default 9600 baud) to a smartphone controller app.</p></div>
+          <div class="component"><p class="kicker">Actuators</p><h3>2 × geared DC motors</h3><p>High-torque gearmotors, one per tri-lobe wheel, mounted in the chassis cross-bar.</p></div>
+          <div class="component"><p class="kicker">Power</p><h3>Battery + rocker switch</h3><p>Battery pack on the spine feeds the motor driver and logic through a red ON/OFF rocker switch.</p></div>
+          <div class="component"><p class="kicker">Structure</p><h3>MDF electronics deck</h3><p>Bolted to the spine; carries the Uno and L298N, with wiring routed along the spine.</p></div>
+        </div>
+        <figure class="schematic">
+          <figcaption class="figure-label"><span class="label-chip">Block diagram</span> FIG. 4 — Signal and power flow</figcaption>
+          <div class="schematic-scroll" tabindex="0" role="region" aria-label="Block diagram, scrollable on small screens">
+            
+<svg viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="blk-title blk-desc">
+  <title id="blk-title">Electronics block diagram</title>
+  <desc id="blk-desc">Smartphone sends Bluetooth commands to the HC-05 module, which passes them over serial to the Arduino Uno. The Arduino drives the L298N motor driver, which powers the left and right geared DC motors. The battery feeds the L298N through the rocker switch; the Arduino is powered from the same supply.</desc>
+  <defs>
+    <marker id="arr2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="s-arrow"/></marker>
+  </defs>
+  <rect class="s-block" x="30" y="60" width="150" height="80"/>
+  <text class="s-text-strong" x="105" y="96" text-anchor="middle">Smartphone</text>
+  <text class="s-text" x="105" y="118" text-anchor="middle">BT controller app</text>
+  <rect class="s-block-signal" x="250" y="60" width="150" height="80"/>
+  <text class="s-text-strong" x="325" y="96" text-anchor="middle">HC-05</text>
+  <text class="s-text" x="325" y="118" text-anchor="middle">Bluetooth module</text>
+  <rect class="s-block-signal" x="470" y="60" width="170" height="80"/>
+  <text class="s-text-strong" x="555" y="96" text-anchor="middle">Arduino Uno</text>
+  <text class="s-text" x="555" y="118" text-anchor="middle">ATmega328P</text>
+  <rect class="s-block-accent" x="710" y="60" width="200" height="80"/>
+  <text class="s-text-strong" x="810" y="96" text-anchor="middle">L298N driver</text>
+  <text class="s-text" x="810" y="118" text-anchor="middle">dual H-bridge</text>
+  <rect class="s-block-accent" x="640" y="250" width="130" height="70"/>
+  <text class="s-text-strong" x="705" y="282" text-anchor="middle">Motor L</text>
+  <text class="s-text" x="705" y="302" text-anchor="middle">geared DC</text>
+  <rect class="s-block-accent" x="800" y="250" width="130" height="70"/>
+  <text class="s-text-strong" x="865" y="282" text-anchor="middle">Motor R</text>
+  <text class="s-text" x="865" y="302" text-anchor="middle">geared DC</text>
+  <rect class="s-block" x="250" y="260" width="150" height="70"/>
+  <text class="s-text-strong" x="325" y="292" text-anchor="middle">Battery pack</text>
+  <text class="s-text" x="325" y="312" text-anchor="middle">on spine</text>
+  <rect class="s-block" x="470" y="260" width="120" height="70"/>
+  <text class="s-text-strong" x="530" y="292" text-anchor="middle">Rocker</text>
+  <text class="s-text" x="530" y="312" text-anchor="middle">ON/OFF switch</text>
+  <path class="s-wire" d="M180,90 H245" stroke-dasharray="6 5" marker-end="url(#arr2)"/>
+  <text class="s-text" x="183" y="74">Bluetooth</text>
+  <path class="s-wire" d="M400,100 H465" marker-end="url(#arr2)"/>
+  <text class="s-text" x="408" y="90">UART</text>
+  <path class="s-wire" d="M640,100 H705" marker-end="url(#arr2)"/>
+  <text class="s-text" x="672" y="176" text-anchor="middle">IN1–4, ENA/B</text>
+  <path class="s-power" d="M770,140 V200 H705 V245"/>
+  <path class="s-power" d="M850,140 V200 H865 V245"/>
+  <path class="s-power" d="M400,295 H465"/>
+  <path class="s-power" d="M590,295 H610 V215 H790 V140"/>
+  <path class="s-power" d="M610,215 H555 V140" stroke-dasharray="5 5"/>
+  <text class="s-text" x="30" y="390">Blue = signal · Red = power · dashed red = logic supply to Arduino (route to be confirmed)</text>
+</svg>
+          </div>
+        </figure>
+        <div class="fig-pair">
+          <figure class="fig">
+            <button class="image-button" type="button" data-full="media/electronics-arduino-l298n.jpg" data-caption="Arduino Uno and L298N on the electronics deck."><img src="media/electronics-arduino-l298n.jpg" loading="lazy" alt="Arduino Uno and red L298N motor driver board mounted on an MDF plate with jumper wires"></button>
+            <figcaption><span class="label-chip label-chip-ok">Photograph</span> Arduino Uno and L298N</figcaption>
+          </figure>
+          <figure class="fig">
+            <button class="image-button" type="button" data-full="media/electronics-hc05-bluetooth.jpg" data-caption="HC-05 Bluetooth module."><img src="media/electronics-hc05-bluetooth.jpg" loading="lazy" alt="HC-05 Bluetooth module held by hand with four jumper leads attached"></button>
+            <figcaption><span class="label-chip label-chip-ok">Photograph</span> HC-05 Bluetooth module</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 07 CODE ============ -->
+    <section class="section section-tinted" id="code" aria-labelledby="code-title">
+      <div class="shell">
+        <header class="title-block">
+          <p class="section-number"><span class="tb-label">SEC</span> 07</p>
+          <h2 id="code-title">Arduino code</h2>
+        </header>
+        <p class="section-intro">Pair the phone with the HC-05 (default PIN <code>1234</code> or <code>0000</code>), open any “Arduino Bluetooth RC Car” app, and drive. Full source: <a class="text-link" href="https://github.com/sudarshanasane/stairclimber/blob/main/firmware/stair_climber/stair_climber.ino">firmware/stair_climber/stair_climber.ino</a>.</p>
+        <div class="table-wrap">
+          <table class="cmd-table">
+            <caption>Bluetooth commands</caption>
+            <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+            <tbody>
+              <tr><td><span class="key">F</span></td><td>Both motors forward — drive / climb</td></tr>
+              <tr><td><span class="key">B</span></td><td>Both motors backward</td></tr>
+              <tr><td><span class="key">L</span></td><td>Turn left on the spot</td></tr>
+              <tr><td><span class="key">R</span></td><td>Turn right on the spot</td></tr>
+              <tr><td><span class="key">S</span></td><td>Stop</td></tr>
+              <tr><td><span class="key">0–9</span> <span class="key">q</span></td><td>Speed setting (q = full speed)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-block">
+          <div class="code-bar"><span>stair_climber.ino</span><button class="copy-button" type="button" data-copy-target="code-listing">Copy</button></div>
+          <pre><code id="code-listing">/*
+  Stair Climber Robot - Group 17
+  Bluetooth-controlled tri-lobe wheel stair climber
+
+  Hardware : Arduino Uno + L298N dual H-bridge + HC-05 Bluetooth module
+             2 x geared DC motors (one per tri-lobe wheel)
+  Control  : Any &quot;Arduino Bluetooth RC Car&quot; phone app that sends single
+             characters:  F = forward, B = backward, L = left, R = right,
+             S = stop, 0-9 / q = speed (0 = slowest, q = full speed)
+
+  NOTE: This is the reference sketch published with the documentation.
+        If the pin numbers on your robot are different, change only the
+        #define lines below. Replace this file with the exact code that
+        is flashed on the robot if it differs.
+
+  HC-05 wiring (SoftwareSerial):
+     HC-05 TXD -&gt; Arduino pin 2 (BT_RX)
+     HC-05 RXD -&gt; Arduino pin 3 (BT_TX) through a 1k/2k voltage divider
+     HC-05 VCC -&gt; 5V, GND -&gt; GND
+*/
+
+#include &lt;SoftwareSerial.h&gt;
+
+// ---------- Pin map (edit to match your wiring) ----------
+#define BT_RX 2    // Arduino receives on this pin (connect to HC-05 TXD)
+#define BT_TX 3    // Arduino transmits on this pin (connect to HC-05 RXD)
+
+#define ENA   9    // L298N ENA (PWM) - left motor speed
+#define IN1   8    // L298N IN1 - left motor direction
+#define IN2   7    // L298N IN2 - left motor direction
+#define IN3   12   // L298N IN3 - right motor direction
+#define IN4   11   // L298N IN4 - right motor direction
+#define ENB   10   // L298N ENB (PWM) - right motor speed
+
+// ---------- Behaviour settings ----------
+const unsigned long COMMAND_TIMEOUT_MS = 1000;  // stop if no command for 1 s (safety)
+const int TURN_SPEED_FACTOR_PERCENT = 70;       // turning speed as % of drive speed
+
+SoftwareSerial bluetooth(BT_RX, BT_TX);
+
+int driveSpeed = 200;                 // PWM 0-255. Climbing needs high torque, so start high.
+unsigned long lastCommandTime = 0;
+
+void setLeftMotor(int speedValue) {
+  // speedValue: -255 (full reverse) ... 0 (stop) ... +255 (full forward)
+  digitalWrite(IN1, speedValue &gt; 0 ? HIGH : LOW);
+  digitalWrite(IN2, speedValue &lt; 0 ? HIGH : LOW);
+  analogWrite(ENA, abs(speedValue));
+}
+
+void setRightMotor(int speedValue) {
+  digitalWrite(IN3, speedValue &gt; 0 ? HIGH : LOW);
+  digitalWrite(IN4, speedValue &lt; 0 ? HIGH : LOW);
+  analogWrite(ENB, abs(speedValue));
+}
+
+void driveForward() {
+  setLeftMotor(driveSpeed);
+  setRightMotor(driveSpeed);
+}
+
+void driveBackward() {
+  setLeftMotor(-driveSpeed);
+  setRightMotor(-driveSpeed);
+}
+
+void turnLeft() {
+  int turnSpeed = driveSpeed * TURN_SPEED_FACTOR_PERCENT / 100;
+  setLeftMotor(-turnSpeed);
+  setRightMotor(turnSpeed);
+}
+
+void turnRight() {
+  int turnSpeed = driveSpeed * TURN_SPEED_FACTOR_PERCENT / 100;
+  setLeftMotor(turnSpeed);
+  setRightMotor(-turnSpeed);
+}
+
+void stopMotors() {
+  setLeftMotor(0);
+  setRightMotor(0);
+}
+
+void handleCommand(char command) {
+  switch (command) {
+    case &#x27;F&#x27;: driveForward();  break;
+    case &#x27;B&#x27;: driveBackward(); break;
+    case &#x27;L&#x27;: turnLeft();      break;
+    case &#x27;R&#x27;: turnRight();     break;
+    case &#x27;S&#x27;: stopMotors();    break;
+    case &#x27;q&#x27;: driveSpeed = 255; break;
+    default:
+      if (command &gt;= &#x27;0&#x27; &amp;&amp; command &lt;= &#x27;9&#x27;) {
+        // map 0-9 to PWM 100-235 (below ~100 the geared motors stall on a step)
+        driveSpeed = map(command - &#x27;0&#x27;, 0, 9, 100, 235);
+      }
+      break;
+  }
+}
+
+void setup() {
+  pinMode(ENA, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(ENB, OUTPUT);
+  stopMotors();
+
+  Serial.begin(9600);      // USB serial monitor (debug)
+  bluetooth.begin(9600);   // HC-05 default baud rate
+  Serial.println(&quot;Stair Climber ready - waiting for Bluetooth commands&quot;);
+}
+
+void loop() {
+  if (bluetooth.available()) {
+    char command = bluetooth.read();
+    lastCommandTime = millis();
+    Serial.print(&quot;Command: &quot;);
+    Serial.println(command);
+    handleCommand(command);
+  }
+
+  // Fail-safe: stop the robot if the phone disconnects or stops sending.
+  if (millis() - lastCommandTime &gt; COMMAND_TIMEOUT_MS) {
+    stopMotors();
+  }
+}
+</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 08 TESTING ============ -->
+    <section class="section" id="testing" aria-labelledby="testing-title">
+      <div class="shell">
+        <header class="title-block">
+          <p class="section-number"><span class="tb-label">SEC</span> 08</p>
+          <h2 id="testing-title">Testing</h2>
+        </header>
+        <p class="section-intro">What we test and how. Results are recorded here as they are measured — nothing is claimed before it is tested.</p>
+        <div class="test-grid">
+          <div class="test-card"><h3>Bluetooth control</h3><p>Pair phone, send each command, confirm both motors respond in the right direction.</p><p class="result">Result: to be recorded</p></div>
+          <div class="test-card"><h3>Flat-ground driving</h3><p>Drive forward, reverse and turn on a smooth floor; check straight-line tracking.</p><p class="result">Result: to be recorded</p></div>
+          <div class="test-card"><h3>Single step climb</h3><p>Approach a step squarely; record step height climbed and success in 10 attempts.</p><p class="result">Result: to be recorded</p></div>
+          <div class="test-card"><h3>Full staircase</h3><p>Climb consecutive steps; record number of steps, time per step and any slips or tipping.</p><p class="result">Result: to be recorded</p></div>
+          <div class="test-card"><h3>Payload</h3><p>Add known masses to the deck and repeat the step test to find the load limit.</p><p class="result">Result: to be recorded</p></div>
+          <div class="test-card"><h3>Battery life</h3><p>Run continuous climbing / driving cycles and record run time per charge.</p><p class="result">Result: to be recorded</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 09 SAFETY ============ -->
+    <section class="section section-tinted" id="safety" aria-labelledby="safety-title">
+      <div class="shell">
+        <header class="title-block">
+          <p class="section-number"><span class="tb-label">SEC</span> 09</p>
+          <h2 id="safety-title">Safety and maintenance</h2>
+        </header>
+        <ul class="check-list">
+          <li>Always test on stairs with a spotter standing below the robot — it can tip backwards while a wheel pivots.</li>
+          <li>Switch off with the rocker switch before touching wheels or wiring; the tri-lobe wheels can pinch fingers.</li>
+          <li>Keep jumper wires tied down and away from the rotating wheels.</li>
+          <li>Check the L298N heatsink after long climbs — it gets hot under high motor current.</li>
+          <li>Check wheel hub bolts and chassis bolts for loosening after each test session.</li>
+          <li>Charge and store the battery according to its type; never leave it charging unattended.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ 10 GALLERY ============ -->
+    <section class="section" id="gallery" aria-labelledby="gallery-title">
+      <div class="shell">
+        <header class="title-block">
+          <p class="section-number"><span class="tb-label">SEC</span> 10</p>
+          <h2 id="gallery-title">Gallery</h2>
+        </header>
+        <p class="section-intro">All real photographs and SolidWorks screenshots of the project. Click to enlarge.</p>
+        <div class="gallery-filters" role="group" aria-label="Filter gallery">
+          <button class="gallery-filter is-active" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="gallery-filter" type="button" data-filter="build" aria-pressed="false">Build</button>
+          <button class="gallery-filter" type="button" data-filter="wheel" aria-pressed="false">Wheel</button>
+          <button class="gallery-filter" type="button" data-filter="cad" aria-pressed="false">CAD</button>
+          <button class="gallery-filter" type="button" data-filter="electronics" aria-pressed="false">Electronics</button>
+        </div>
+        <div class="gallery-grid" id="gallery-grid">
+          <figure class="gallery-item" data-category="build">
+            <button class="image-button" type="button" data-full="media/build-stair-climber-front.jpg" data-caption="Complete robot, front view — two tri-lobe wheels, motors, electronics deck and rear wheels" aria-label="Enlarge: Complete robot, front view — two tri-lobe wheels, motors, electronics deck and rear wheels">
+              <img src="media/build-stair-climber-front.jpg" loading="lazy" alt="Complete robot, front view — two tri-lobe wheels, motors, electronics deck and rear wheels">
+            </button>
+            <figcaption>Complete robot, front view — two tri-lobe wheels, motors, electronics deck and rear wheels</figcaption>
+          </figure>
+          <figure class="gallery-item" data-category="build">
+            <button class="image-button" type="button" data-full="media/build-chassis-motors.jpg" data-caption="Aluminium T-chassis with both geared motors fitted, before wheels and electronics" aria-label="Enlarge: Aluminium T-chassis with both geared motors fitted, before wheels and electronics">
+              <img src="media/build-chassis-motors.jpg" loading="lazy" alt="Aluminium T-chassis with both geared motors fitted, before wheels and electronics">
+            </button>
+            <figcaption>Aluminium T-chassis with both geared motors fitted, before wheels and electronics</figcaption>
+          </figure>
+          <figure class="gallery-item" data-category="wheel">
+            <button class="image-button" type="button" data-full="media/build-tri-lobe-wheel-mdf.jpg" data-caption="Laser-cut MDF tri-lobe wheel with centre motor hub and three bolts" aria-label="Enlarge: Laser-cut MDF tri-lobe wheel with centre motor hub and three bolts">
+              <img src="media/build-tri-lobe-wheel-mdf.jpg" loading="lazy" alt="Laser-cut MDF tri-lobe wheel with centre motor hub and three bolts">
+            </button>
+            <figcaption>Laser-cut MDF tri-lobe wheel with centre motor hub and three bolts</figcaption>
+          </figure>
+          <figure class="gallery-item" data-category="cad">
+            <button class="image-button" type="button" data-full="media/cad-tri-lobe-wheel-solidworks.jpg" data-caption="SolidWorks part of the tri-lobe wheel (single extrusion)" aria-label="Enlarge: SolidWorks part of the tri-lobe wheel (single extrusion)">
+              <img src="media/cad-tri-lobe-wheel-solidworks.jpg" loading="lazy" alt="SolidWorks part of the tri-lobe wheel (single extrusion)">
+            </button>
+            <figcaption>SolidWorks part of the tri-lobe wheel (single extrusion)</figcaption>
+          </figure>
+          <figure class="gallery-item" data-category="cad">
+            <button class="image-button" type="button" data-full="media/cad-chassis-assembly-solidworks.jpg" data-caption="SolidWorks model of the chassis: cross-bar, motors, spine and rear axle" aria-label="Enlarge: SolidWorks model of the chassis: cross-bar, motors, spine and rear axle">
+              <img src="media/cad-chassis-assembly-solidworks.jpg" loading="lazy" alt="SolidWorks model of the chassis: cross-bar, motors, spine and rear axle">
+            </button>
+            <figcaption>SolidWorks model of the chassis: cross-bar, motors, spine and rear axle</figcaption>
+          </figure>
+          <figure class="gallery-item" data-category="electronics">
+            <button class="image-button" type="button" data-full="media/electronics-arduino-l298n.jpg" data-caption="Arduino Uno and L298N motor driver mounted on the MDF electronics deck" aria-label="Enlarge: Arduino Uno and L298N motor driver mounted on the MDF electronics deck">
+              <img src="media/electronics-arduino-l298n.jpg" loading="lazy" alt="Arduino Uno and L298N motor driver mounted on the MDF electronics deck">
+            </button>
+            <figcaption>Arduino Uno and L298N motor driver mounted on the MDF electronics deck</figcaption>
+          </figure>
+          <figure class="gallery-item" data-category="electronics">
+            <button class="image-button" type="button" data-full="media/electronics-wiring-top.jpg" data-caption="Top view of wiring: HC-05, rocker switch, battery pack, Uno and L298N" aria-label="Enlarge: Top view of wiring: HC-05, rocker switch, battery pack, Uno and L298N">
+              <img src="media/electronics-wiring-top.jpg" loading="lazy" alt="Top view of wiring: HC-05, rocker switch, battery pack, Uno and L298N">
+            </button>
+            <figcaption>Top view of wiring: HC-05, rocker switch, battery pack, Uno and L298N</figcaption>
+          </figure>
+          <figure class="gallery-item" data-category="electronics">
+            <button class="image-button" type="button" data-full="media/electronics-hc05-bluetooth.jpg" data-caption="HC-05 Bluetooth module with jumper leads to the Arduino" aria-label="Enlarge: HC-05 Bluetooth module with jumper leads to the Arduino">
+              <img src="media/electronics-hc05-bluetooth.jpg" loading="lazy" alt="HC-05 Bluetooth module with jumper leads to the Arduino">
+            </button>
+            <figcaption>HC-05 Bluetooth module with jumper leads to the Arduino</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 11 STATUS ============ -->
+    <section class="section section-tinted" id="status" aria-labelledby="status-title">
+      <div class="shell">
+        <header class="title-block">
+          <p class="section-number"><span class="tb-label">SEC</span> 11</p>
+          <h2 id="status-title">Build status</h2>
+        </header>
+        <p class="status-headline">Prototype built — Bluetooth control working, stair testing in progress</p>
+        <div class="status-grid">
+          <div class="status-group done"><h3>Completed</h3><ul><li>Wheel and chassis CAD in SolidWorks</li><li>Laser-cut MDF tri-lobe wheels and hubs</li><li>Aluminium T-chassis with both motors</li><li>Electronics deck: Uno, L298N, HC-05, switch, battery</li><li>Full assembly and wiring</li></ul></div>
+          <div class="status-group next"><h3>In progress</h3><ul><li>Step-climbing trials and tuning of motor speed</li><li>Recording test results in Section 08</li></ul></div>
+          <div class="status-group todo"><h3>Future improvements</h3><ul><li>Rubber grip strip on lobe edges for better traction</li><li>Tilt sensor (MPU-6050) to warn before tipping</li><li>Lighter, stiffer wheels (acrylic or plywood)</li><li>Enclosure for the electronics</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 12 REFERENCES ============ -->
+    <section class="section" id="references" aria-labelledby="references-title">
+      <div class="shell">
+        <header class="title-block">
+          <p class="section-number"><span class="tb-label">SEC</span> 12</p>
+          <h2 id="references-title">Documentation and references</h2>
+        </header>
+        <div class="ref-layout">
+          <div>
+            <h3 class="subhead">Project files</h3>
+            <ul class="doc-list">
+              <li><a href="https://github.com/sudarshanasane/stairclimber#readme">Repository README</a></li>
+              <li><a href="https://github.com/sudarshanasane/stairclimber/blob/main/docs/bill-of-materials.md">Bill of materials</a></li>
+              <li><a href="https://github.com/sudarshanasane/stairclimber/blob/main/docs/working-principle.md">Working principle</a></li>
+              <li><a href="https://github.com/sudarshanasane/stairclimber/blob/main/firmware/stair_climber/stair_climber.ino">Arduino firmware</a></li>
+              <li><a href="https://github.com/sudarshanasane/stairclimber/tree/main/media">All photos and CAD screenshots</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="subhead">Key references</h3>
+            <ol class="ref-list">
+              <li>Arduino Uno Rev3 — official documentation, docs.arduino.cc.</li>
+              <li>STMicroelectronics. <em>L298 Dual Full-Bridge Driver</em> — datasheet.</li>
+              <li><em>HC-05 Bluetooth serial module</em> — module datasheet / AT command reference.</li>
+              <li>Tri-star (tri-lobe) wheel stair-climbing mechanism — background on wheel-based stair climbing used for concept selection.</li>
+              <li>SOLIDWORKS — part and assembly modelling used for the wheel and chassis.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p><strong>Stair Climber Robot</strong> — Group 17 · Makerspace</p>
+      <div class="footer-team">
+        <h2>Team</h2>
+        <p>Team member names to be added</p>
+        <p>Project Guide: To be added</p>
+      </div>
+      <p class="footer-meta">Last updated <time datetime="2026-11-26">26 November 2026</time> · <a href="https://github.com/sudarshanasane/stairclimber">View source on GitHub</a></p>
+    </div>
+  </footer>
+
+  <dialog class="photo-dialog" id="photo-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-bar">
+      <strong id="dialog-title">Photo</strong>
+      <button type="button" class="dialog-btn" id="dialog-close" aria-label="Close viewer">Close ×</button>
+    </div>
+    <div class="dialog-image-wrap"><img id="dialog-image" alt=""></div>
+    <p class="dialog-caption" id="dialog-caption"></p>
+  </dialog>
+</body>
+</html>
