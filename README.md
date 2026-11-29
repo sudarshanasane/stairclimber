@@ -1,5 +1,4 @@
-# Stair Climber Robot — Group 17
-
+# Stair Climber Robot — Group 23
 **Bluetooth-controlled stair-climbing robot with laser-cut tri-lobe wheels**
 
 🌐 **Project website:** https://sudarshanasane.github.io/stairclimber/
